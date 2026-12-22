@@ -24,6 +24,15 @@ For the story of how these fit together, read
 | **Peer** | *(not an abbreviation)* | One participant's connection endpoint (a browser, or our SFU) |
 | **Track** | *(not an abbreviation)* | One stream of audio *or* video (camera, mic, screen) |
 | **DataChannel** | *(not an abbreviation)* | Sends text or data, like chat messages, over WebRTC |
+| **Glare** | *(not an abbreviation)* | Both peers send offers at the same moment. We avoid it: the newcomer always offers |
+| **Trickle ICE** | *(not an abbreviation)* | Sending ICE candidates one by one as they're found, instead of all at the end |
+| **host candidate** | *(not an abbreviation)* | Your device's own (local network) address |
+| **srflx candidate** | server reflexive | Your public address, as seen by a STUN server |
+| **prflx candidate** | peer reflexive | An address discovered during the connectivity checks themselves |
+| **relay candidate** | *(not an abbreviation)* | An address on a TURN server |
+| **m-line / m= section** | media line | One section of an SDP describing one track (audio or video) |
+| **BUNDLE** | *(not an abbreviation)* | Send all tracks over one connection/port instead of one per track |
+| **Transceiver** | transmitter + receiver | The pair of sender + receiver for one m-line inside an RTCPeerConnection |
 
 ## Group-call topologies
 | Short | Full form | One-line meaning |
@@ -86,6 +95,19 @@ For the story of how these fit together, read
 | **RTMP** | Real-Time Messaging Protocol | Older protocol for sending a stream into a server (e.g. OBS → Twitch) |
 | **CDN** | Content Delivery Network | Servers worldwide that cache and serve content close to users |
 
+## Browser APIs
+| Name | What it is |
+|---|---|
+| **getUserMedia** | Asks the user for camera/mic. Returns a MediaStream. Needs HTTPS or localhost |
+| **MediaStream** | A bundle of tracks (e.g. 1 audio + 1 video) |
+| **MediaStreamTrack** | One audio or video source. `.enabled` = mute, `.stop()` = release the device |
+| **RTCPeerConnection** | One WebRTC connection to one other peer |
+| **srcObject** | The `<video>` property for attaching a MediaStream |
+| **getStats()** | Live numbers from a connection: bitrate, round trip, packet loss, chosen candidates |
+| **Secure context** | A page loaded over HTTPS or from localhost. Required for camera access |
+| **Autoplay policy** | Browsers block sound until the user interacts with the page |
+| **chrome://webrtc-internals** | Chrome's built-in page showing every WebRTC detail |
+
 ## Web and backend
 | Short | Full form | One-line meaning |
 |---|---|---|
@@ -107,6 +129,13 @@ For the story of how these fit together, read
 | **Structured logging** | *(not an abbreviation)* | Logs made of key/value fields (`room=abc`) instead of plain text |
 | **Graceful shutdown** | *(not an abbreviation)* | Finishing in-flight work before the process exits |
 | **Connection pool** | *(not an abbreviation)* | A set of reusable DB connections, instead of opening one per request |
+| **UUID** | Universally Unique Identifier | A random ID like `3f2b…`; we use them for peer IDs |
+| **Goroutine** | *(not an abbreviation)* | A lightweight Go thread. Each WebSocket gets two |
+| **Channel (Go)** | *(not an abbreviation)* | A queue for passing values between goroutines. Sending on a closed one panics |
+| **Mutex** | mutual exclusion | A lock so only one goroutine touches shared data at a time |
+| **Race detector** | *(not an abbreviation)* | `go test -race`: catches unsafe concurrent access |
+| **Ping / pong** | *(not an abbreviation)* | WebSocket keep-alive messages that detect dead connections |
+| **Upgrade** | *(not an abbreviation)* | Turning an HTTP request into a WebSocket |
 
 ## Release and hosting
 | Short | Full form | One-line meaning |

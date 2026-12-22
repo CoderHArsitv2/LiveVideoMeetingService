@@ -55,7 +55,18 @@ models/  +  pkg/database   persistence via GORM
 `pkg/` holds larger self-contained subsystems:
 - `database`
 - `logging`
-- later: `signaling`, `sfu`, `turn`
+- `signaling`: in-memory rooms, plus a read/write goroutine pair per WebSocket
+- later: `sfu`, `turn`
+
+## Frontend layers
+
+```
+app/room/[roomId]   page (Suspense) → room-client.tsx (UI)
+hooks/              useLocalMedia (getUserMedia, mute/camera)  ·  useCall (state from CallSession events)
+lib/webrtc/         call.ts: CallSession, one RTCPeerConnection per remote peer
+                    signaling.ts: WebSocket wrapper · protocol.ts: message types · stats.ts: getStats()
+```
+`lib/webrtc` has no React in it, so it can become the embeddable SDK in Phase 7.
 
 `utils/` holds tiny stateless helpers.
 
@@ -73,5 +84,5 @@ models/  +  pkg/database   persistence via GORM
 | Method | Path | Phase | Description |
 |---|---|---|---|
 | GET | `/health` | 0 | Liveness + DB check. 200 if ok, 503 if the DB is down |
-| GET | `/ws` | 1 | WebSocket signaling *(planned)* |
+| GET | `/ws` | 1 | WebSocket signaling. Protocol: [learnings/03-signaling.md](learnings/03-signaling.md) |
 | — | `/api/v1/...` | 2 | Apps, rooms, tokens *(planned)* |

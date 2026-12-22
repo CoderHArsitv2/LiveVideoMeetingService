@@ -12,7 +12,8 @@ import (
 
 // Controllers groups every controller so main.go can pass them in one go.
 type Controllers struct {
-	Health *controllers.HealthController
+	Health    *controllers.HealthController
+	Signaling *controllers.SignalingController
 }
 
 // Setup builds the Gin engine with global middleware and all routes.
@@ -22,8 +23,8 @@ func Setup(cfg *config.Config, ctrl Controllers) *gin.Engine {
 	}
 
 	r := gin.New()
-	r.Use(gin.Recovery())                         // turn panics into 500s instead of crashing
-	r.Use(middlewares.RequestLogger())            // logrus request logs
+	r.Use(gin.Recovery())              // turn panics into 500s instead of crashing
+	r.Use(middlewares.RequestLogger()) // logrus request logs
 	r.Use(middlewares.CORS(cfg.CORSAllowedOrigins))
 
 	r.GET("/health", ctrl.Health.Health)
@@ -31,7 +32,8 @@ func Setup(cfg *config.Config, ctrl Controllers) *gin.Engine {
 	// Versioned REST API (rooms, tokens...) will live under /api/v1 from Phase 2.
 	_ = r.Group("/api/v1")
 
-	// WebSocket signaling endpoint (/ws) arrives in Phase 1.
+	// WebSocket signaling: browsers exchange SDP offers/answers and ICE candidates here.
+	r.GET("/ws", ctrl.Signaling.Connect)
 
 	return r
 }
