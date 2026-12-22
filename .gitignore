@@ -1,0 +1,21 @@
+# env / secrets
+.env
+*.local
+
+# Go
+backend/bin/
+*.exe
+*.test
+*.out
+
+# Node / Next.js
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+next-env.d.ts
+
+# OS / editor
+.DS_Store
+.vscode/
+.idea/
