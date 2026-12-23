@@ -14,8 +14,8 @@ plus a beginner-friendly write-up in [`docs/learnings/`](docs/learnings/).
 | Phase | What | Status |
 |---|---|---|
 | 0 | Foundations: Go server, Postgres, Next.js, health check | ✅ done |
-| 1 | Camera access + 1:1 call over WebSocket signaling | ⏳ next |
-| 2 | Rooms, REST API, API keys, JWT room tokens | ⬜ |
+| 1 | Camera access + 1:1 call over WebSocket signaling | ✅ done |
+| 2 | Rooms, REST API, API keys, JWT room tokens | ⏳ next |
 | 3 | Mesh group calls (3–4 people) | ⬜ |
 | 4 | SFU with Pion (10+ people) | ⬜ |
 | 5 | TURN server (strict networks) | ⬜ |
@@ -55,7 +55,9 @@ curl localhost:8080/health
 # {"success":true,"data":{"status":"ok","database":"up","uptime":"12s"}}
 ```
 
-The home page at http://localhost:3000 shows the same health info.
+Then open http://localhost:3000 and click **New meeting**. Open the invite link in a
+second tab to call yourself. The right-hand panel shows every signaling message and live
+connection stats.
 
 **Troubleshooting:** the Docker Postgres is exposed on host port **5433**, not 5432, so
 it doesn't clash with a Postgres already installed on your machine. If you see
@@ -78,9 +80,15 @@ it doesn't clash with a Postgres already installed on your machine. If you see
 │   ├── middlewares/         logging, CORS, auth
 │   ├── pkg/                 bigger internal building blocks
 │   │   ├── database/        GORM connection + migrations
-│   │   └── logging/         logrus setup
+│   │   ├── logging/         logrus setup
+│   │   └── signaling/       WebSocket hub: rooms, peers, message relay
 │   └── utils/               small shared helpers (JSON envelope…)
 ├── frontend/                Next.js app (App Router, TypeScript, Tailwind)
+│   └── src/
+│       ├── lib/webrtc/      framework-free WebRTC client (signaling, call, stats)
+│       ├── hooks/           useLocalMedia (camera), useCall (React wrapper)
+│       ├── components/      VideoTile, SignalingLog, PeerStats
+│       └── app/             / (home) and /room/[roomId]
 ├── docs/
 │   ├── architecture.md      how the pieces fit together
 │   └── learnings/           concept notes, one per phase

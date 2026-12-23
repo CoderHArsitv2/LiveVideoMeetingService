@@ -5,6 +5,7 @@ package config
 import (
 	"fmt"
 	"os"
+	"strconv"
 	"strings"
 
 	"github.com/joho/godotenv"
@@ -26,7 +27,11 @@ type Config struct {
 	DBSSLMode  string
 
 	// Origins allowed to call the API from a browser (the Next.js app).
+	// Also used to check the Origin of WebSocket connections.
 	CORSAllowedOrigins []string
+
+	// Max people per room. 2 = 1:1 calls (Phase 1); raised for mesh in Phase 3.
+	SignalingMaxPeers int
 }
 
 // Load reads .env (if present) and the process environment into a Config.
@@ -49,6 +54,8 @@ func Load() *Config {
 		DBSSLMode:  getEnv("DB_SSLMODE", "disable"),
 
 		CORSAllowedOrigins: strings.Split(getEnv("CORS_ALLOWED_ORIGINS", "http://localhost:3000"), ","),
+
+		SignalingMaxPeers: getEnvInt("SIGNALING_MAX_PEERS", 2),
 	}
 }
 
@@ -67,6 +74,13 @@ func (c *Config) IsProduction() bool {
 
 func getEnv(key, fallback string) string {
 	if v, ok := os.LookupEnv(key); ok && v != "" {
+		return v
+	}
+	return fallback
+}
+
+func getEnvInt(key string, fallback int) int {
+	if v, err := strconv.Atoi(getEnv(key, "")); err == nil {
 		return v
 	}
 	return fallback

@@ -17,6 +17,7 @@ import (
 	"livevideomeeting/controllers"
 	"livevideomeeting/pkg/database"
 	"livevideomeeting/pkg/logging"
+	"livevideomeeting/pkg/signaling"
 	"livevideomeeting/routes"
 	"livevideomeeting/services"
 )
@@ -35,8 +36,10 @@ func main() {
 
 	// Dependency wiring: services -> controllers -> routes.
 	healthSvc := services.NewHealthService(db)
+	hub := signaling.NewHub(cfg.SignalingMaxPeers)
 	router := routes.Setup(cfg, routes.Controllers{
-		Health: controllers.NewHealthController(healthSvc),
+		Health:    controllers.NewHealthController(healthSvc),
+		Signaling: controllers.NewSignalingController(hub, cfg.CORSAllowedOrigins),
 	})
 
 	srv := &http.Server{
